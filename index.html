@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Special Birthday Surprise 🎉</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0d0d0d;
+      color: #00ff99;
+      font-family: "Courier New", monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Envelope wrapper */
+    .envelope {
+      position: relative;
+      width: 200px;
+      height: 120px;
+      background: #fff;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      perspective: 1000px;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      background: #ffcc00;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 1s ease;
+    }
+
+    .body {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 70%;
+      background: #ff9900;
+    }
+
+    .letter {
+      position: absolute;
+      top: 20%;
+      left: 10%;
+      width: 80%;
+      height: 60%;
+      background: #fff;
+      text-align: center;
+      font-size: 18px;
+      padding-top: 20px;
+      box-shadow: 0px 0px 10px rgba(0,0,0,0.3);
+      transform: translateY(100%);
+      transition: transform 1s ease;
+    }
+
+    .envelope.open .flap {
+      transform: rotateX(-180deg);
+    }
+    .envelope.open .letter {
+      transform: translateY(-120%);
+    }
+
+    /* Terminal message */
+    .terminal {
+      display: none;
+      width: 90%;
+      max-width: 900px;
+      height: 80vh;
+      background: black;
+      border: 2px solid #00ff99;
+      border-radius: 10px;
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: 0px 0px 20px #00ff99;
+    }
+
+    .line {
+      margin: 5px 0;
+      white-space: pre-wrap;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      background: #00ff99;
+      margin-left: 2px;
+      animation: blink 0.7s infinite;
+    }
+
+    @keyframes blink {
+      50% { background: transparent; }
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: red;
+      top: -10px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Envelope -->
+  <div class="envelope" id="envelope">
+    <div class="flap"></div>
+    <div class="body"></div>
+    <div class="letter">Click Me 🎁</div>
+  </div>
+
+  <!-- Terminal -->
+  <div class="terminal" id="terminal"></div>
+
+  <audio id="typingSound" src="https://www.soundjay.com/mechanical/keyboard-1.mp3" preload="auto"></audio>
+
+  <script>
+    const envelope = document.getElementById("envelope");
+    const terminal = document.getElementById("terminal");
+    const typingSound = document.getElementById("typingSound");
+
+    const script = [
+      ">>> Access Granted 🔓",
+      "Loading Emmanuel's Birthday Surprise... 🎂",
+      "",
+      "Stage 1: Beginner 👶 - print('Hello World!')",
+      ">>> Hello World!",
+      "Stage 2: Intermediate ⚡ - Creativity meets Code 🎨",
+      "Stage 3: Advanced 🚀 - Emmanuel becomes unstoppable 🔥",
+      "",
+      "SYSTEM MESSAGE 💻:",
+      "Emmanuel, your designs are amazing ✨ and your coding journey is inspiring!",
+      "",
+      "🎉 HAPPY BIRTHDAY EMMANUEL 🎂",
+      "Remember: Every legend once started small — your greatness is unstoppable 🌍",
+      "",
+      "-- From Blessing 💖"
+    ];
+
+    let lineIndex = 0, charIndex = 0, isTyping = false, currentLine = "";
+
+    function playSound() {
+      typingSound.currentTime = 0;
+      typingSound.play();
+    }
+
+    function typeLine() {
+      if (lineIndex < script.length) {
+        if (!isTyping) {
+          currentLine = script[lineIndex];
+          const newLine = document.createElement("div");
+          newLine.className = "line";
+          newLine.id = "line-" + lineIndex;
+          terminal.appendChild(newLine);
+          isTyping = true;
+          charIndex = 0;
+        }
+        const lineElement = document.getElementById("line-" + lineIndex);
+        if (charIndex < currentLine.length) {
+          lineElement.textContent += currentLine.charAt(charIndex);
+          charIndex++;
+          playSound();
+          setTimeout(typeLine, 40);
+        } else {
+          isTyping = false;
+          lineIndex++;
+          setTimeout(typeLine, 600);
+          terminal.scrollTop = terminal.scrollHeight;
+        }
+      } else {
+        const cursor = document.createElement("span");
+        cursor.className = "cursor";
+        terminal.appendChild(cursor);
+      }
+    }
+
+    // Confetti generator
+    function launchConfetti() {
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.style.left = Math.random() * window.innerWidth + "px";
+        confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        confetti.style.animationDuration = (Math.random() * 3 + 2) + "s";
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 5000);
+      }
+    }
+
+    // Envelope click
+    envelope.addEventListener("click", () => {
+      envelope.classList.add("open");
+      setTimeout(() => {
+        envelope.style.display = "none";
+        terminal.style.display = "block";
+        launchConfetti();
+        typeLine();
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
